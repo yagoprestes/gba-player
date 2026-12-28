@@ -10,18 +10,48 @@
   /* A interface é nossa (página pai): escondemos menu e gamepad virtual do EmulatorJS. */
   .ejs_menu_bar, .ejs_virtualGamepad_parent, .ejs_virtualGamepad_open,
   .ejs_settings_parent, .ejs_cheat_parent, .ejs_context_menu { display: none !important; }
-  .ejs_canvas { image-rendering: pixelated; }
-  #erro {
-    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    color: #e9e4ff; background: #12082b; font-family: system-ui, sans-serif;
-    text-align: center; padding: 24px; box-sizing: border-box;
+  .ejs_canvas { image-rendering: pixelated; background: #000; }
+  .tela-cheia-msg {
+    position: fixed; inset: 0; display: none; flex-direction: column; gap: 14px;
+    align-items: center; justify-content: center; color: #e9e4ff;
+    background: radial-gradient(600px 300px at 50% 40%, rgba(124,58,237,.45), #0a0418 75%);
+    font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box;
+    z-index: 50;
   }
+  .tela-cheia-msg p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; }
+  .tela-cheia-msg small { color: #b7a8e8; }
+  .spinner {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 5px solid rgba(167,139,250,.3); border-top-color: #a78bfa;
+    animation: girar .8s linear infinite;
+  }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .botao-grande {
+    font: inherit; font-size: 19px; font-weight: 800; color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #8b5cf6, #6d28d9); border: none; border-radius: 999px;
+    padding: 16px 34px; box-shadow: 0 10px 28px rgba(124,58,237,.55);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .botao-grande:active { transform: scale(.97); }
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="erro"></div>
-<script src="db.js"></script>
-<script src="player.js"></script>
+<div id="carregando-player" class="tela-cheia-msg" style="display:flex">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="carregando-texto">Preparando o jogo…</p>
+  <small>Na primeira vez, o núcleo do emulador é baixado (alguns MB).</small>
+</div>
+<div id="toque-iniciar" class="tela-cheia-msg">
+  <p>Pronto para jogar 🎮</p>
+  <button id="btn-toque-iniciar" class="botao-grande" type="button">▶ Toque para jogar</button>
+  <small>No iPhone, o jogo precisa desse toque para liberar imagem e som.</small>
+</div>
+<div id="erro" class="tela-cheia-msg">
+  <p id="erro-texto"></p>
+  <button id="btn-tentar-de-novo" class="botao-grande" type="button">↻ Tentar de novo</button>
+</div>
+<script src="db.js?v=3"></script>
+<script src="player.js?v=3"></script>
 </body>
 </html>

@@ -429,3 +429,5 @@ body { display: flex; justify-content: center; }
 .jogo-topo { flex-wrap: wrap; }
 .jogo-nome { order: 3; flex-basis: 100%; font-size: 14px; color: var(--texto-2); }
 .ferramenta { width: 38px; height: 38px; font-size: 16px; }
+#carregando-acoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#carregando-acoes[hidden] { display: none; }

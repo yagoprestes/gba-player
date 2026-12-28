@@ -8,17 +8,41 @@
   const params = new URLSearchParams(location.search);
   const gameId = params.get("id");
   const parent = window.parent;
+  // iOS/iPadOS (Safari): o núcleo WebGL2 do EmulatorJS pode subir com a tela
+  // branca e o áudio nasce suspenso sem gesto dentro do iframe. No iOS usamos
+  // o núcleo legacy (WebGL1), sem threads, e pedimos um toque para iniciar.
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let started = false;
+  let failed = false;
 
   function post(msg, transfer) {
     parent.postMessage(Object.assign({ source: "gba-player" }, msg), location.origin, transfer || []);
   }
 
+  function setStatus(text) {
+    const el = document.getElementById("carregando-texto");
+    if (el) el.textContent = text;
+    post({ type: "status", message: text });
+  }
+
   function showError(text) {
-    const el = document.getElementById("erro");
-    el.style.display = "flex";
-    el.textContent = text;
+    if (started || failed) return;
+    failed = true;
+    document.getElementById("carregando-player").style.display = "none";
+    document.getElementById("toque-iniciar").style.display = "none";
+    document.getElementById("erro-texto").textContent = text;
+    document.getElementById("erro").style.display = "flex";
     post({ type: "error", message: text });
   }
+
+  document.getElementById("btn-tentar-de-novo").addEventListener("click", () => location.reload());
+  window.addEventListener("error", (e) => {
+    if (!started) showError("Algo falhou ao carregar o jogo" + (e.message ? " (" + e.message + ")" : "") + ". Toque em tentar de novo.");
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    if (!started) showError("Algo falhou ao carregar o jogo. Toque em tentar de novo.");
+  });
 
   function emu() { return window.EJS_emulator || null; }
   function gm() { const e = emu(); return e && e.gameManager ? e.gameManager : null; }
@@ -33,6 +57,7 @@
 
   async function boot() {
     if (!gameId) { showError("Nenhum jogo selecionado."); return; }
+    setStatus("Lendo o jogo salvo no aparelho…");
     let game;
     try {
       game = await window.GBA_DB.getGame(gameId);
@@ -55,6 +80,11 @@
     window.EJS_gameID = 1;
     window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
     window.EJS_startOnLoaded = true;
+    // Sem threads (exige SharedArrayBuffer/COOP-COEP, indisponível no
+    // GitHub Pages) e, no iOS, núcleo legacy WebGL1 em vez do WebGL2,
+    // que no Safari pode renderizar a tela branca.
+    window.EJS_threads = false;
+    if (isIOS) window.EJS_forceLegacyCores = true;
     window.EJS_language = "pt-BR";
     window.EJS_color = "#7c3aed";
     window.EJS_volume = typeof volume === "number" ? volume : 0.8;
@@ -78,31 +108,65 @@
       "menu-bar-button": "hidden",
     };
     window.EJS_onGameStart = function () {
+      started = true;
+      document.getElementById("carregando-player").style.display = "none";
       resumeAudio();
       post({ type: "started" });
     };
 
-    const script = document.createElement("script");
-    script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
-    script.onerror = function () {
-      showError("Não consegui baixar o núcleo do emulador. Confira sua conexão com a internet e tente de novo.");
-    };
-    document.body.appendChild(script);
+    function carregarNucleo() {
+      setStatus("Baixando o núcleo do emulador…");
+      const script = document.createElement("script");
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.onerror = function () {
+        showError("Não consegui baixar o núcleo do emulador. Confira sua conexão com a internet e tente de novo.");
+      };
+      document.body.appendChild(script);
 
-    // Se o núcleo não subir, avisa em vez de ficar tela preta para sempre.
-    let waited = 0;
-    const timer = setInterval(() => {
-      waited += 500;
-      const e = emu();
-      if (e && e.started) { clearInterval(timer); resumeAudio(); post({ type: "started" }); }
-      else if (e && e.failedToStart) {
-        clearInterval(timer);
-        showError("O núcleo não conseguiu iniciar este jogo. O arquivo pode estar corrompido ou não ser um jogo de GBA válido.");
-      } else if (waited >= 45000) {
-        clearInterval(timer);
-        showError("O jogo demorou demais para carregar. Confira sua conexão e tente de novo.");
-      }
-    }, 500);
+      // Progresso + watchdog: nada de tela branca muda se travar.
+      let waited = 0;
+      let ultimoTexto = "";
+      const timer = setInterval(() => {
+        waited += 500;
+        const e = emu();
+        if (e && e.started) {
+          clearInterval(timer);
+          started = true;
+          document.getElementById("carregando-player").style.display = "none";
+          resumeAudio();
+          post({ type: "started" });
+        } else if (e && e.failedToStart) {
+          clearInterval(timer);
+          const detalhe = e.textElem && e.textElem.innerText ? " (" + e.textElem.innerText + ")" : "";
+          showError("O núcleo não conseguiu iniciar este jogo" + detalhe + ". O arquivo pode estar corrompido ou não ser um jogo de GBA válido.");
+        } else {
+          const texto = e && e.textElem && e.textElem.innerText;
+          if (texto && texto !== ultimoTexto) { ultimoTexto = texto; setStatus(texto); }
+          if (waited >= 60000) {
+            clearInterval(timer);
+            showError("O jogo demorou demais para carregar. Confira sua conexão e toque em tentar de novo.");
+          }
+        }
+      }, 500);
+    }
+
+    if (isIOS) {
+      // Gesto dentro do iframe: libera áudio/vídeo no Safari iOS.
+      document.getElementById("carregando-player").style.display = "none";
+      document.getElementById("toque-iniciar").style.display = "flex";
+      post({ type: "aguardando-toque" });
+      document.getElementById("btn-toque-iniciar").addEventListener("click", function () {
+        document.getElementById("toque-iniciar").style.display = "none";
+        document.getElementById("carregando-player").style.display = "flex";
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) { const ctx = new AC(); if (ctx.state === "suspended") ctx.resume(); }
+        } catch (err) { /* o núcleo cria o dele */ }
+        carregarNucleo();
+      }, { once: true });
+    } else {
+      carregarNucleo();
+    }
   }
 
   // ---- Comandos vindos da página pai ----
