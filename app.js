@@ -1,4 +1,4 @@
-// GBA PLAYER — biblioteca, controles e saves (página pai)
+// 8BitZone — biblioteca, controles e saves (página pai)
 // Versão só para celular: layout em pé, toque como controle principal.
 (function () {
   "use strict";
@@ -82,7 +82,7 @@
 
   // ---------- temas (aparência) ----------
   const TEMAS = [
-    { id: "roxo", nome: "Roxo clássico", desc: "O visual original do GBA PLAYER.",
+    { id: "roxo", nome: "Roxo clássico", desc: "O visual original do 8BitZone.",
       fundo: "#160a33", deck: "linear-gradient(160deg,#8b2ff7,#6d12e8 45%,#4c0bb8)", cor: "#7c3aed" },
     { id: "azul", nome: "Azul oceano", desc: "Azul profundo, calmo para jogar à noite.",
       fundo: "#071a33", deck: "linear-gradient(160deg,#0ea5e9,#0369a1 45%,#0c2d5e)", cor: "#0284c7" },
@@ -320,7 +320,7 @@
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?v=8&tema=" + encodeURIComponent(tema) + "&id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=9&tema=" + encodeURIComponent(tema) + "&id=" + encodeURIComponent(jogo.id);
     // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
     clearTimeout(timerWatchdog);
     timerWatchdog = setTimeout(() => {

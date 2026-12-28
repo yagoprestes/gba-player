@@ -1,4 +1,4 @@
-// GBA PLAYER — tela do jogo (iframe isolado)
+// 8BitZone — tela do jogo (iframe isolado)
 // Roda o núcleo mGBA através do EmulatorJS (RetroArch em WebAssembly).
 // Isolado num iframe para sair do jogo ser limpo: fechar o iframe encerra o núcleo.
 // Comunicação com a página pai por postMessage.

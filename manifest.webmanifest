@@ -1,6 +1,6 @@
 {
-  "name": "GBA PLAYER",
-  "short_name": "GBA PLAYER",
+  "name": "8BitZone",
+  "short_name": "8BitZone",
   "description": "Emulador de Game Boy Advance no navegador do celular. Importe seus próprios jogos .gba.",
   "lang": "pt-BR",
   "start_url": ".",

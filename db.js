@@ -1,4 +1,4 @@
-// GBA PLAYER — camada de persistência (IndexedDB)
+// 8BitZone — camada de persistência (IndexedDB)
 // Guarda biblioteca (ROMs importadas pelo usuário), save states e configurações
 // no próprio navegador. Nada é enviado para servidor nenhum.
 (function () {

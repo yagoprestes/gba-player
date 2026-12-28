@@ -1,7 +1,7 @@
-# GBA PLAYER
+# 8BitZone
 
 Emulador de **Game Boy Advance** que roda no navegador do **celular** (layout em pé,
-controles de toque). Nome provisório — ainda vamos decidir o nome final.
+controles de toque). 
 
 👉 **Jogar:** https://yagoprestes.github.io/gba-player/
 
