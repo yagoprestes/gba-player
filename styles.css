@@ -211,7 +211,7 @@ select {
 #carregando, #pausado {
   position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
   align-items: center; justify-content: center; text-align: center; padding: 20px;
-  background: radial-gradient(600px 300px at 50% 40%, rgba(124,58,237,.35), rgba(5,2,16,.92));
+  background: radial-gradient(600px 300px at 50% 40%, #3b1470, #0a0418 78%);
   color: var(--texto);
 }
 #carregando[hidden], #pausado[hidden] { display: none; }

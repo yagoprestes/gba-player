@@ -275,7 +275,7 @@
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?v=4&id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=5&id=" + encodeURIComponent(jogo.id);
     // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
     clearTimeout(timerWatchdog);
     timerWatchdog = setTimeout(() => {
