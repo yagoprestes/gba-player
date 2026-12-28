@@ -32,6 +32,7 @@
   let inicioSessao = 0;
   let timerTempo = null;
   let timerAutosave = null;
+  let timerWatchdog = null;
   let capaCapturada = false;
   const pressionados = new Set();
   const pedidos = new Map();
@@ -222,13 +223,18 @@
     if (msg.type === "started") {
       if (!rodando) {
         rodando = true;
+        clearTimeout(timerWatchdog);
         $("#carregando").hidden = true;
         toast("Jogo rodando! Bom jogo 🎮");
         agendarCapturaCapa();
       }
-    } else if (msg.type === "error") {
+    } else if (msg.type === "status") {
+      if (!rodando) $("#carregando-texto").textContent = msg.message;
+    } else if (msg.type === "aguardando-toque") {
+      // iOS: o botão "Toque para jogar" fica dentro do iframe; some o overlay.
       $("#carregando").hidden = true;
-      toast(msg.message, true);
+    } else if (msg.type === "error") {
+      mostrarErroCarregamento(msg.message);
     } else if (msg.reqId && pedidos.has(msg.reqId)) {
       const p = pedidos.get(msg.reqId);
       pedidos.delete(msg.reqId);
@@ -237,6 +243,15 @@
       else p.resolve(msg);
     }
   });
+
+  function mostrarErroCarregamento(mensagem) {
+    clearTimeout(timerWatchdog);
+    $("#carregando-spinner").hidden = true;
+    $("#carregando-texto").textContent = "😕 " + mensagem;
+    $("#carregando-detalhe").textContent = "Se continuar, volte à biblioteca e tente abrir o jogo de novo.";
+    $("#carregando-acoes").hidden = false;
+    $("#carregando").hidden = false;
+  }
 
   // ---------- jogar / sair ----------
   async function jogar(jogo) {
@@ -250,13 +265,27 @@
     $("#btn-pausar").textContent = "⏸";
     $("#btn-rapido").classList.remove("ativo");
     $("#pausado").hidden = true;
+    $("#carregando-spinner").hidden = false;
+    $("#carregando-texto").textContent = "Carregando o jogo…";
+    $("#carregando-detalhe").textContent = "Na primeira vez, o núcleo do emulador é baixado (alguns MB).";
+    $("#carregando-acoes").hidden = true;
     $("#carregando").hidden = false;
     $("#biblioteca").hidden = true;
     $("#jogando").hidden = false;
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=3&id=" + encodeURIComponent(jogo.id);
+    // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
+    clearTimeout(timerWatchdog);
+    timerWatchdog = setTimeout(() => {
+      if (atual === jogo && !rodando && $("#carregando").hidden) {
+        // aguardando toque no iOS é estado válido; só erra se o overlay de
+        // carregamento estiver visível há tempo demais (tratado no player).
+      } else if (atual === jogo && !rodando) {
+        mostrarErroCarregamento("O jogo demorou demais para carregar.");
+      }
+    }, 90000);
     jogo.lastPlayedAt = Date.now();
     DB.putGame(jogo).catch(() => {});
 
@@ -280,6 +309,7 @@
     }
     clearInterval(timerTempo);
     clearInterval(timerAutosave);
+    clearTimeout(timerWatchdog);
     if (atual) { atual.lastPlayedAt = Date.now(); await DB.putGame(atual).catch(() => {}); }
     $("#tela").src = "about:blank";
     atual = null;
@@ -633,6 +663,8 @@
 
     // Ferramentas do jogo
     $("#btn-voltar").addEventListener("click", sairDoJogo);
+    $("#btn-carregando-voltar").addEventListener("click", sairDoJogo);
+    $("#btn-tentar-de-novo").addEventListener("click", () => { if (atual) jogar(atual); });
     $("#btn-pausar").addEventListener("click", () => alternarPausa());
     $("#btn-continuar").addEventListener("click", () => alternarPausa(false));
     $("#btn-rapido").addEventListener("click", () => {

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#160a33">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -93,9 +93,13 @@
       <iframe id="tela" title="Tela do jogo" allow="autoplay; gamepad; fullscreen"></iframe>
       <div id="filtro-scanlines" aria-hidden="true"></div>
       <div id="carregando">
-        <div class="spinner" aria-hidden="true"></div>
-        <p>Carregando o jogo…</p>
-        <small>Na primeira vez, o núcleo do emulador é baixado (alguns MB).</small>
+        <div class="spinner" id="carregando-spinner" aria-hidden="true"></div>
+        <p id="carregando-texto">Carregando o jogo…</p>
+        <small id="carregando-detalhe">Na primeira vez, o núcleo do emulador é baixado (alguns MB).</small>
+        <div id="carregando-acoes" hidden>
+          <button id="btn-tentar-de-novo" class="btn btn-primario" type="button">↻ Tentar de novo</button>
+          <button id="btn-carregando-voltar" class="btn btn-fantasma" type="button">← Biblioteca</button>
+        </div>
       </div>
       <div id="pausado" hidden>
         <p>⏸ Pausado</p>
@@ -179,12 +183,12 @@
   </div>
 </div>
 
-<input id="arquivo-rom" type="file" accept=".gba" multiple hidden>
+<input id="arquivo-rom" type="file" accept=".gba,.GBA,application/octet-stream" multiple hidden>
 <input id="arquivo-capa" type="file" accept="image/*" hidden>
 <input id="arquivo-save" type="file" accept=".srm,.sav" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="db.js"></script>
-<script src="app.js"></script>
+<script src="db.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
