@@ -445,3 +445,53 @@ body { display: flex; justify-content: center; }
   border-radius: 999px; padding: 10px 16px; -webkit-tap-highlight-color: transparent;
 }
 #moldura:fullscreen #btn-sair-fullscreen { display: block; }
+
+/* ---------- Paisagem (celular deitado): jogo grande no centro,
+   controles sobrepostos nas laterais ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  body.jogando { overflow: hidden; }
+  #jogando { max-width: none; width: 100vw; height: 100dvh; min-height: 0; padding: 0; position: relative; background: #000; }
+  .jogo-topo {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 25;
+    width: auto; padding: 6px 10px; gap: 8px; flex-wrap: nowrap;
+    background: rgba(10,4,24,.55); border-radius: 0 0 16px 16px;
+  }
+  .jogo-nome { display: none; }
+  .jogo-opcoes { display: none; }
+  #palco { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #moldura {
+    width: min(100vw, calc(100dvh * 1.5)); height: min(100dvh, calc(100vw / 1.5));
+    aspect-ratio: 3 / 2; border: none; border-radius: 0; min-width: 0;
+  }
+  #deck {
+    position: absolute; inset: 0; width: 100%; margin: 0; padding: 0;
+    background: transparent; box-shadow: none; border-radius: 0;
+    display: block; pointer-events: none; z-index: 20;
+  }
+  #deck button, #deck #dpad { pointer-events: auto; }
+  .deck-marca, .deck-logo { display: none; }
+  .ombro { width: 17%; height: 42px; opacity: .92; }
+  .ombro-l { border-radius: 0 0 44px 0; }
+  .ombro-r { border-radius: 0 0 0 44px; }
+  #dpad {
+    position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: 18px;
+    width: 150px; height: 150px; margin: 0; opacity: .94;
+  }
+  .dpad-btn { width: 50px; height: 50px; }
+  .dpad-cima { left: 50px; } .dpad-baixo { left: 50px; }
+  .dpad-esquerda { top: 50px; } .dpad-direita { top: 50px; }
+  .dpad-centro { left: 50px; top: 50px; width: 50px; height: 50px; }
+  .ab { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: 14px; width: 190px; height: 160px; }
+  .btn-ab { width: 82px; height: 82px; font-size: 30px; opacity: .94; }
+  .btn-a { right: 0; top: 0; }
+  .btn-b { right: 96px; top: 70px; }
+  .deck-rodape {
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px;
+    margin: 0; padding: 0; gap: 26px; align-items: center;
+  }
+  .deck-menu { color: #e9e4ff; font-size: 10px; text-shadow: 0 1px 6px #000; }
+  .led { width: 18px; height: 18px; }
+  .select-start { gap: 30px; }
+  .select-start label { color: #e9e4ff; font-size: 10px; text-shadow: 0 1px 6px #000; }
+  .btn-mini { width: 26px; height: 26px; }
+}
