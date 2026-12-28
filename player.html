@@ -11,6 +11,16 @@
   .ejs_menu_bar, .ejs_virtualGamepad_parent, .ejs_virtualGamepad_open,
   .ejs_settings_parent, .ejs_cheat_parent, .ejs_context_menu { display: none !important; }
   .ejs_canvas { image-rendering: pixelated; background: #000; }
+  /* Canvas sempre no máximo da janela mantendo 3:2 (fullscreen incluso):
+     sem isso o EmulatorJS pode manter o tamanho antigo e deixar a
+     telinha pequena no meio do preto. */
+  #game, .ejs_parent, .ejs_game, .ejs_canvas_parent {
+    width: 100% !important; height: 100% !important;
+  }
+  .ejs_canvas {
+    width: 100% !important; height: 100% !important;
+    object-fit: contain; object-position: center;
+  }
   .tela-cheia-msg {
     position: fixed; inset: 0; display: none; flex-direction: column; gap: 14px;
     align-items: center; justify-content: center; color: #e9e4ff;
@@ -51,7 +61,7 @@
   <p id="erro-texto"></p>
   <button id="btn-tentar-de-novo" class="botao-grande" type="button">↻ Tentar de novo</button>
 </div>
-<script src="db.js?v=3"></script>
-<script src="player.js?v=3"></script>
+<script src="db.js?v=4"></script>
+<script src="player.js?v=4"></script>
 </body>
 </html>
