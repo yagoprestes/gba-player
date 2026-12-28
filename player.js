@@ -38,6 +38,8 @@
 
   document.getElementById("btn-tentar-de-novo").addEventListener("click", () => location.reload());
   window.addEventListener("error", (e) => {
+    // Falha de áudio não pode derrubar o jogo: segue sem som.
+    if (e.message && /audio/i.test(e.message)) return;
     if (!started) showError("Algo falhou ao carregar o jogo" + (e.message ? " (" + e.message + ")" : "") + ". Toque em tentar de novo.");
   });
   window.addEventListener("unhandledrejection", (e) => {
@@ -52,8 +54,15 @@
       const e = emu();
       const ctx = e && e.Module && e.Module.SDL2 && e.Module.SDL2.audioContext;
       if (ctx && ctx.state === "suspended") ctx.resume();
+      const al = e && e.Module && e.Module.AL && e.Module.AL.currentCtx;
+      if (al && al.sources) al.sources.forEach((s) => {
+        const c = s.gain && s.gain.context;
+        if (c && c.state === "suspended") c.resume();
+      });
     } catch (err) { /* sem áudio ainda */ }
   }
+  ["touchend", "pointerup", "click"].forEach((ev) =>
+    document.addEventListener(ev, resumeAudio, { passive: true }));
 
   async function boot() {
     if (!gameId) { showError("Nenhum jogo selecionado."); return; }
@@ -110,11 +119,22 @@
     window.EJS_onGameStart = function () {
       started = true;
       document.getElementById("carregando-player").style.display = "none";
+      document.getElementById("erro").style.display = "none";
       resumeAudio();
       post({ type: "started" });
     };
 
     function carregarNucleo() {
+      // Safari/WebKit antigos não têm MediaRecorder e o EmulatorJS quebra
+      // ao iniciar sem ele (tela branca). Stub inofensivo: não gravamos vídeo.
+      if (typeof window.MediaRecorder === "undefined") {
+        window.MediaRecorder = class {
+          static isTypeSupported() { return false; }
+          constructor() { this.state = "inactive"; }
+          start() {} stop() {} pause() {} resume() {}
+          addEventListener() {} removeEventListener() {}
+        };
+      }
       setStatus("Baixando o núcleo do emulador…");
       const script = document.createElement("script");
       script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
@@ -133,6 +153,7 @@
           clearInterval(timer);
           started = true;
           document.getElementById("carregando-player").style.display = "none";
+          document.getElementById("erro").style.display = "none";
           resumeAudio();
           post({ type: "started" });
         } else if (e && e.failedToStart) {
