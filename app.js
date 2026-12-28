@@ -320,7 +320,7 @@
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?v=7&tema=" + encodeURIComponent(tema) + "&id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=8&tema=" + encodeURIComponent(tema) + "&id=" + encodeURIComponent(jogo.id);
     // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
     clearTimeout(timerWatchdog);
     timerWatchdog = setTimeout(() => {
@@ -359,6 +359,9 @@
     $("#tela").src = "about:blank";
     atual = null;
     rodando = false;
+    $("#jogando").classList.remove("pseudo-fs");
+    document.body.classList.remove("tela-cheia");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     document.body.classList.remove("jogando");
     $("#jogando").hidden = true;
     $("#biblioteca").hidden = false;
@@ -786,31 +789,57 @@
         if (thumb) { atual.cover = thumb; capaCapturada = true; await DB.putGame(atual); toast("Capa do jogo atualizada."); }
       } catch (err) { toast("Não consegui capturar a tela: " + err.message, true); }
     });
+    // Tela cheia da TELA DO JOGO inteira (#jogando: jogo + controles),
+    // nunca só da moldura — senão os controles touch somem no Android.
+    // Onde a Fullscreen API não existe (Safari do iPhone), entra a tela
+    // cheia própria do app (pseudo-fullscreen via CSS).
+    const avisarResize = () => {
+      setTimeout(() => enviar({ type: "resize" }), 60);
+      setTimeout(() => enviar({ type: "resize" }), 350);
+    };
+    const entrarPseudoFullscreen = () => {
+      $("#jogando").classList.add("pseudo-fs");
+      document.body.classList.add("tela-cheia");
+      window.scrollTo(0, 0);
+      avisarResize();
+    };
+    const sairPseudoFullscreen = () => {
+      $("#jogando").classList.remove("pseudo-fs");
+      document.body.classList.remove("tela-cheia");
+      avisarResize();
+    };
     const alternarFullscreen = async () => {
-      const moldura = $("#moldura");
+      const telaJogo = $("#jogando");
       try {
-        if (document.fullscreenElement) {
+        if (telaJogo.classList.contains("pseudo-fs")) {
+          sairPseudoFullscreen();
+        } else if (document.fullscreenElement) {
           await document.exitFullscreen();
           if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-        } else if (moldura.requestFullscreen) {
-          await moldura.requestFullscreen();
+        } else if (telaJogo.requestFullscreen && document.fullscreenEnabled !== false) {
+          await telaJogo.requestFullscreen();
           // Android: deita a tela para o jogo 3:2 aproveitar o máximo.
           if (screen.orientation && screen.orientation.lock) {
             screen.orientation.lock("landscape").catch(() => {});
           }
         } else {
-          toast("Tela cheia não disponível aqui.", true);
+          // iPhone/Safari: sem Fullscreen API para elemento.
+          entrarPseudoFullscreen();
         }
       } catch (e) {
-        toast("Tela cheia não disponível aqui.", true);
+        // API existe mas foi recusada: cai para a tela cheia do app.
+        entrarPseudoFullscreen();
       }
     };
     $("#btn-tela-cheia").addEventListener("click", alternarFullscreen);
     $("#btn-sair-fullscreen").addEventListener("click", alternarFullscreen);
     document.addEventListener("fullscreenchange", () => {
+      document.body.classList.toggle("tela-cheia", !!document.fullscreenElement);
+      if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
       // Avisa o núcleo para recalcular o tamanho do canvas.
-      setTimeout(() => enviar({ type: "resize" }), 60);
-      setTimeout(() => enviar({ type: "resize" }), 350);
+      avisarResize();
     });
     $("#volume").addEventListener("input", (e) => {
       volume = Number(e.target.value) / 100;
