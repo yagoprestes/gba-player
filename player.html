@@ -23,26 +23,27 @@
   }
   .tela-cheia-msg {
     position: fixed; inset: 0; display: none; flex-direction: column; gap: 14px;
-    align-items: center; justify-content: center; color: #e9e4ff;
-    background: radial-gradient(600px 300px at 50% 40%, rgba(124,58,237,.45), #0a0418 75%);
+    align-items: center; justify-content: center; color: var(--tema-texto, #e9e4ff);
+    background: radial-gradient(600px 300px at 50% 40%, var(--tema-fundo1, rgba(124,58,237,.45)), var(--tema-fundo2, #0a0418) 75%);
     font-family: system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box;
     z-index: 50;
   }
   .tela-cheia-msg p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.45; }
-  .tela-cheia-msg small { color: #b7a8e8; }
+  .tela-cheia-msg small { color: var(--tema-texto2, #b7a8e8); }
   .spinner {
     width: 44px; height: 44px; border-radius: 50%;
-    border: 5px solid rgba(167,139,250,.3); border-top-color: #a78bfa;
+    border: 5px solid var(--tema-fundo1, rgba(167,139,250,.3)); border-top-color: var(--tema-clara, #a78bfa);
     animation: girar .8s linear infinite;
   }
   @keyframes girar { to { transform: rotate(360deg); } }
   .botao-grande {
     font: inherit; font-size: 19px; font-weight: 800; color: #fff; cursor: pointer;
-    background: linear-gradient(180deg, #8b5cf6, #6d28d9); border: none; border-radius: 999px;
-    padding: 16px 34px; box-shadow: 0 10px 28px rgba(124,58,237,.55);
+    background: var(--tema-grad, linear-gradient(180deg, #8b5cf6, #6d28d9)); border: none; border-radius: 999px;
+    padding: 16px 34px; box-shadow: 0 10px 28px var(--tema-fundo1, rgba(124,58,237,.55));
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .botao-grande:active { transform: scale(.97); }
+  .botao-grande { display: inline-flex; align-items: center; gap: 10px; }
 </style>
 </head>
 <body>
@@ -53,15 +54,15 @@
   <small>Na primeira vez, o núcleo do emulador é baixado (alguns MB).</small>
 </div>
 <div id="toque-iniciar" class="tela-cheia-msg">
-  <p>Pronto para jogar 🎮</p>
-  <button id="btn-toque-iniciar" class="botao-grande" type="button">▶ Toque para jogar</button>
+  <p>Pronto para jogar</p>
+  <button id="btn-toque-iniciar" class="botao-grande" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L9.8 4.2C9 3.7 8 4.3 8 5.2z"/></svg>Toque para jogar</button>
   <small>No iPhone, o jogo precisa desse toque para liberar imagem e som.</small>
 </div>
 <div id="erro" class="tela-cheia-msg">
   <p id="erro-texto"></p>
-  <button id="btn-tentar-de-novo" class="botao-grande" type="button">↻ Tentar de novo</button>
+  <button id="btn-tentar-de-novo" class="botao-grande" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>Tentar de novo</button>
 </div>
-<script src="db.js?v=6"></script>
-<script src="player.js?v=6"></script>
+<script src="db.js?v=7"></script>
+<script src="player.js?v=7"></script>
 </body>
 </html>
