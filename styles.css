@@ -803,3 +803,18 @@ body.tela-cheia { overflow: hidden; }
     left: 50%; right: auto; transform: translateX(-50%);
   }
 }
+
+/* ---------- Respiro do A/B e área segura (print do iPhone) ----------
+   O B ficava colado no D-pad: conjunto A/B mais para a direita e
+   um pouco mais baixo, com folga confortável para o polegar. */
+@media (max-width: 640px) {
+  .btn-b { right: 72px; top: 92px; }
+  .btn-a { right: 0; top: 2px; }
+  #deck { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #jogando { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (orientation: portrait) {
+  :is(#jogando:fullscreen, #jogando.pseudo-fs) #deck {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
