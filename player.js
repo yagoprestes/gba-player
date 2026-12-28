@@ -210,7 +210,21 @@
         case "pause": if (e) e.pause(); break;
         case "resume": resumeAudio(); if (e) e.play(); break;
         case "volume": if (e) e.setVolume(msg.value); break;
-        case "fastforward": if (g) g.toggleFastForward(msg.value ? 1 : 0); break;
+        case "fastforward": {
+          // value = velocidade (1 normal, 2 ou 4 acelerado).
+          // Mesmo ritual do EmulatorJS ao trocar o ratio: desliga, ajusta, religa.
+          if (!g) break;
+          const v = Number(msg.value) || 1;
+          if (v > 1) {
+            g.toggleFastForward(0);
+            if (g.setFastForwardRatio) g.setFastForwardRatio(v);
+            setTimeout(() => { g.toggleFastForward(1); if (e) e.isFastForward = true; }, 10);
+          } else {
+            g.toggleFastForward(0);
+            if (e) e.isFastForward = false;
+          }
+          break;
+        }
         case "restart": if (g) g.restart(); break;
         case "getState": {
           const state = g.getState();

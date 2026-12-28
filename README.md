@@ -8,8 +8,8 @@ controles de toque). Nome provisório — ainda vamos decidir o nome final.
 ## Como usar
 
 1. Abra o link no celular.
-2. Toque em **＋ Adicionar jogo** e escolha um arquivo **`.gba`** do seu aparelho.
-3. Toque em **▶ Jogar**. Pronto: tela do jogo no topo e controles roxos embaixo
+2. Toque em **Adicionar jogo** e escolha um arquivo **`.gba`** do seu aparelho.
+3. Toque em **Jogar**. Pronto: tela do jogo no topo e controles embaixo
    (direcional à esquerda, A/B à direita, L/R nos ombros, Select/Start embaixo).
 
 > Nenhum jogo vem incluído. Importe apenas arquivos que você tem direito de jogar
@@ -23,8 +23,14 @@ controles de toque). Nome provisório — ainda vamos decidir o nome final.
   trocadas por uma imagem sua), busca, favoritos, recentes, ordenar por nome /
   último acesso / tempo de jogo, renomear e remover.
 - **Emulação real**: núcleo **mGBA** rodando em WebAssembly (via EmulatorJS),
-  áudio do jogo, tela em proporção 3:2, tela cheia, pausa, acelerar (fast-forward)
-  e filtros gráficos (pixel nítido, suave, scanlines, CRT).
+  áudio do jogo, tela em proporção 3:2, tela cheia, pausa e filtros gráficos
+  (pixel nítido, suave, scanlines, CRT).
+- **Acelerar**: botão em destaque durante o jogo — toque para alternar
+  **1× → 2× → 4×** (ótimo para treinar em RPG) ou **segure** para turbo 4×
+  enquanto estiver segurando. Um selo na tela mostra a velocidade atual.
+- **Temas**: botão **Tema** na biblioteca com 5 aparências (roxo clássico,
+  azul oceano, verde esmeralda, preto e vermelho e claro), aplicadas na
+  biblioteca, na tela do jogo e nos controles. A escolha fica salva no aparelho.
 - **Controles**: toque na tela (com diagonais no direcional), teclado configurável
   e controle USB/Bluetooth no mapeamento padrão.
 - **Saves**: save normal do jogo gravado automaticamente a cada 30 segundos e

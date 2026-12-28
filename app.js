@@ -28,7 +28,8 @@
   let atual = null; // jogo em execução
   let rodando = false;
   let pausado = false;
-  let rapido = false;
+  let velocidade = 1; // 1 = normal, 2 ou 4 = acelerado
+  let tema = "roxo";
   let inicioSessao = 0;
   let timerTempo = null;
   let timerAutosave = null;
@@ -79,6 +80,48 @@
     return palavras.slice(0, 3).map((p) => p[0]).join("").toUpperCase();
   }
 
+  // ---------- temas (aparência) ----------
+  const TEMAS = [
+    { id: "roxo", nome: "Roxo clássico", desc: "O visual original do GBA PLAYER.",
+      fundo: "#160a33", deck: "linear-gradient(160deg,#8b2ff7,#6d12e8 45%,#4c0bb8)", cor: "#7c3aed" },
+    { id: "azul", nome: "Azul oceano", desc: "Azul profundo, calmo para jogar à noite.",
+      fundo: "#071a33", deck: "linear-gradient(160deg,#0ea5e9,#0369a1 45%,#0c2d5e)", cor: "#0284c7" },
+    { id: "verde", nome: "Verde esmeralda", desc: "Verde vivo, cara de floresta e aventura.",
+      fundo: "#06231a", deck: "linear-gradient(160deg,#10b981,#047857 45%,#064e3b)", cor: "#059669" },
+    { id: "vermelho", nome: "Preto e vermelho", desc: "Escuro e forte, para quem gosta de contraste.",
+      fundo: "#171013", deck: "linear-gradient(160deg,#ef4444,#b91c1c 45%,#450a0a)", cor: "#dc2626" },
+    { id: "claro", nome: "Claro", desc: "Fundo clarinho, ótimo durante o dia.",
+      fundo: "#dfe7ff", deck: "linear-gradient(160deg,#a78bfa,#7c3aed 45%,#5b21b6)", cor: "#6d28d9" },
+  ];
+  function aplicarTema(id, salvar) {
+    const t = TEMAS.find((x) => x.id === id) || TEMAS[0];
+    tema = t.id;
+    document.documentElement.dataset.tema = t.id;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", t.fundo);
+    if (salvar !== false) {
+      try { localStorage.setItem("gba-tema", t.id); } catch (e) { /* sem armazenamento */ }
+      DB.setMeta("tema", t.id).catch(() => {});
+    }
+    renderizarTemas();
+  }
+  function renderizarTemas() {
+    const grade = $("#grade-temas");
+    if (!grade) return;
+    grade.innerHTML = TEMAS.map((t) =>
+      '<button class="tema-cartao' + (t.id === tema ? " selecionado" : "") + '" data-tema="' + t.id + '" type="button" aria-pressed="' + (t.id === tema) + '">' +
+        '<span class="tema-certo">' + icone("certo") + "</span>" +
+        '<span class="tema-previa" style="background:' + t.fundo + '">' +
+          '<span class="previa-tela"></span>' +
+          '<span class="previa-deck" style="background:' + t.deck + '">' +
+            '<span class="previa-dpad"></span><span class="previa-ab"><i></i><i></i></span>' +
+          "</span></span>" +
+        '<span class="tema-nome">' + t.nome + "</span>" +
+        '<span class="tema-desc">' + t.desc + "</span>" +
+      "</button>"
+    ).join("");
+  }
+
   // ---------- biblioteca ----------
   async function carregarBiblioteca() {
     try {
@@ -113,15 +156,15 @@
         '<div class="cartucho-mini">GAME BOY ADVANCE</div></div></div>';
     return (
       '<article class="cartao" data-id="' + jogo.id + '">' +
-        '<button class="menu-cartao" data-acao="menu" type="button" aria-label="Opções do jogo">⋮</button>' +
-        '<button class="fav' + (jogo.favorite ? " ativo" : "") + '" data-acao="fav" type="button" aria-label="Favoritar">★</button>' +
+        '<button class="menu-cartao" data-acao="menu" type="button" aria-label="Opções do jogo">' + icone("pontos") + "</button>" +
+        '<button class="fav' + (jogo.favorite ? " ativo" : "") + '" data-acao="fav" type="button" aria-label="Favoritar">' + icone("estrela") + "</button>" +
         '<div class="capa" data-acao="jogar" role="button" tabindex="0" aria-label="Jogar ' + escapar(jogo.name) + '">' +
-          capa + '<div class="jogar-overlay">▶</div>' +
+          capa + '<div class="jogar-overlay">' + icone("play") + "</div>" +
         "</div>" +
         '<div class="cartao-corpo">' +
           '<div class="cartao-nome" title="' + escapar(jogo.name) + '">' + escapar(jogo.name) + "</div>" +
           '<div class="cartao-meta">' + formatarTempo(jogo.playSeconds || 0) + "<br>Último acesso: " + formatarData(jogo.lastPlayedAt) + "</div>" +
-          '<div class="cartao-acoes"><button class="btn btn-primario" data-acao="jogar" type="button">▶ Jogar</button></div>' +
+          '<div class="cartao-acoes"><button class="btn btn-primario" data-acao="jogar" type="button">' + icone("play") + "Jogar</button></div>" +
         "</div>" +
       "</article>"
     );
@@ -144,7 +187,7 @@
     $("#vazio").hidden = jogos.length > 0;
     $("#sem-resultado").hidden = !(jogos.length > 0 && lista.length === 0);
     $("#titulo-grade").textContent =
-      filtro === "favoritos" ? "★ Favoritos" : filtro === "recentes" ? "Recentes" : "Biblioteca";
+      filtro === "favoritos" ? "Favoritos" : filtro === "recentes" ? "Recentes" : "Biblioteca";
   }
 
   // ---------- importar ROM ----------
@@ -192,7 +235,7 @@
       }
     }
     if (adicionados) {
-      toast(adicionados === 1 ? "Jogo adicionado à biblioteca! 🎮" : adicionados + " jogos adicionados! 🎮");
+      toast(adicionados === 1 ? "Jogo adicionado à biblioteca!" : adicionados + " jogos adicionados à biblioteca!");
       renderizar();
     }
   }
@@ -225,7 +268,8 @@
         rodando = true;
         clearTimeout(timerWatchdog);
         $("#carregando").hidden = true;
-        toast("Jogo rodando! Bom jogo 🎮");
+        atualizarVelocidadeUI();
+        toast("Jogo rodando! Bom jogo.");
         agendarCapturaCapa();
       }
     } else if (msg.type === "status") {
@@ -247,7 +291,7 @@
   function mostrarErroCarregamento(mensagem) {
     clearTimeout(timerWatchdog);
     $("#carregando-spinner").hidden = true;
-    $("#carregando-texto").textContent = "😕 " + mensagem;
+    $("#carregando-texto").textContent = mensagem;
     $("#carregando-detalhe").textContent = "Se continuar, volte à biblioteca e tente abrir o jogo de novo.";
     $("#carregando-acoes").hidden = false;
     $("#carregando").hidden = false;
@@ -258,12 +302,13 @@
     atual = jogo;
     rodando = false;
     pausado = false;
-    rapido = false;
+    velocidade = 1;
+    atualizarVelocidadeUI();
     capaCapturada = !!jogo.cover;
     pressionados.clear();
     $("#jogo-nome").textContent = jogo.name;
-    $("#btn-pausar").textContent = "⏸";
-    $("#btn-rapido").classList.remove("ativo");
+    $("#btn-pausar").innerHTML = icone("pausa");
+    
     $("#pausado").hidden = true;
     $("#carregando-spinner").hidden = false;
     $("#carregando-texto").textContent = "Carregando o jogo…";
@@ -275,7 +320,7 @@
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?v=6&id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=7&tema=" + encodeURIComponent(tema) + "&id=" + encodeURIComponent(jogo.id);
     // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
     clearTimeout(timerWatchdog);
     timerWatchdog = setTimeout(() => {
@@ -365,7 +410,7 @@
     let thumb = null;
     try { thumb = await capturarTela(); } catch (e) { /* sem miniatura */ }
     await DB.putState(atual.id, slot, res.data, thumb);
-    if (!silencioso) toast(slot === 0 ? "Autosave feito 💾" : "Salvo no slot " + slot + " 💾");
+    if (!silencioso) toast(slot === 0 ? "Autosave feito." : "Salvo no slot " + slot + ".");
   }
 
   async function carregarEstado(slot) {
@@ -374,7 +419,7 @@
     if (!registro || !registro.data) { toast("Esse slot está vazio.", true); return; }
     const copia = registro.data.slice(0);
     await pedir({ type: "loadState", data: copia });
-    toast(slot === 0 ? "Autosave carregado ↩" : "Slot " + slot + " carregado ↩");
+    toast(slot === 0 ? "Autosave carregado." : "Slot " + slot + " carregado.");
     fecharModais();
     if (pausado) alternarPausa(false);
   }
@@ -402,13 +447,46 @@
     }).join("");
   }
 
+  // ---------- velocidade (acelerar) ----------
+  function atualizarVelocidadeUI() {
+    const btn = $("#btn-acelerar");
+    if (btn) {
+      btn.classList.toggle("ativo", velocidade > 1);
+      $("#velocidade-valor").textContent = velocidade + "×";
+      btn.setAttribute("aria-label",
+        "Acelerar o jogo. Velocidade atual " + velocidade + " vezes. Toque para mudar, segure para turbo");
+    }
+    const ferramenta = $("#btn-rapido");
+    if (ferramenta) {
+      ferramenta.classList.toggle("ativo", velocidade > 1);
+      ferramenta.title = velocidade > 1
+        ? "Acelerando " + velocidade + "× — toque para mudar"
+        : "Acelerar o jogo";
+    }
+    const selo = $("#selo-velocidade");
+    if (selo) {
+      selo.classList.toggle("mostrar", velocidade > 1 && rodando);
+      $("#selo-velocidade-valor").textContent = velocidade + "×";
+    }
+  }
+  function definirVelocidade(v, avisar) {
+    velocidade = v;
+    enviar({ type: "fastforward", value: v });
+    atualizarVelocidadeUI();
+    if (avisar) toast(v > 1 ? "Jogo acelerado: " + v + "× a velocidade." : "Velocidade normal.");
+  }
+  function alternarVelocidade() {
+    if (!rodando) { toast("Espere o jogo começar para acelerar.", true); return; }
+    definirVelocidade(velocidade === 1 ? 2 : velocidade === 2 ? 4 : 1, true);
+  }
+
   // ---------- pausa / opções ----------
   function alternarPausa(forcar) {
     if (!rodando) return;
     pausado = typeof forcar === "boolean" ? forcar : !pausado;
     enviar({ type: pausado ? "pause" : "resume" });
     $("#pausado").hidden = !pausado;
-    $("#btn-pausar").textContent = pausado ? "▶" : "⏸";
+    $("#btn-pausar").innerHTML = icone(pausado ? "play" : "pausa");
     if (pausado) pedir({ type: "flushSave" }, 3000).catch(() => {});
   }
   function aplicarFiltro() {
@@ -494,6 +572,7 @@
     }
     if (!atual || $("#jogando").hidden) return;
     if (e.code === "Escape") { alternarPausa(); return; }
+    if (e.code === "KeyF" && !e.repeat) { alternarVelocidade(); return; }
     const nome = Object.keys(teclas).find((n) => teclas[n] === e.code);
     if (nome) { e.preventDefault(); if (!e.repeat) apertar(nome, true); }
   });
@@ -512,7 +591,7 @@
   window.addEventListener("gamepadconnected", (e) => {
     gamepadAtivo = true;
     $("#status-controle").textContent = "Controle conectado: " + e.gamepad.id.slice(0, 40);
-    toast("Controle conectado 🎮");
+    toast("Controle conectado.");
   });
   window.addEventListener("gamepaddisconnected", () => {
     gamepadAtivo = false;
@@ -541,7 +620,7 @@
   // ---------- modal de teclas ----------
   function nomeTecla(code) {
     const nomes = {
-      ArrowUp: "↑ Seta cima", ArrowDown: "↓ Seta baixo", ArrowLeft: "← Seta esquerda", ArrowRight: "→ Seta direita",
+      ArrowUp: "Seta para cima", ArrowDown: "Seta para baixo", ArrowLeft: "Seta para esquerda", ArrowRight: "Seta para direita",
       Enter: "Enter", Space: "Espaço", ShiftLeft: "Shift esq.", ShiftRight: "Shift dir.",
     };
     if (nomes[code]) return nomes[code];
@@ -631,9 +710,9 @@
         const menu = document.createElement("div");
         menu.className = "menu-flutuante";
         menu.innerHTML =
-          '<button data-menu-acao="renomear" type="button">✏ Renomear</button>' +
-          '<button data-menu-acao="capa" type="button">🖼 Trocar capa</button>' +
-          '<button data-menu-acao="remover" class="perigo" type="button">🗑 Remover da biblioteca</button>';
+          '<button data-menu-acao="renomear" type="button">' + icone("lapis") + 'Renomear</button>' +
+          '<button data-menu-acao="capa" type="button">' + icone("imagem") + 'Trocar capa</button>' +
+          '<button data-menu-acao="remover" class="perigo" type="button">' + icone("lixo") + 'Remover da biblioteca</button>';
         cartao.appendChild(menu);
       }
     });
@@ -656,7 +735,7 @@
         await DB.putGame(capaParaJogo);
         capaParaJogo = null;
         renderizar();
-        toast("Capa atualizada 🖼");
+        toast("Capa atualizada.");
       };
       leitor.readAsDataURL(arquivo);
     });
@@ -667,17 +746,44 @@
     $("#btn-tentar-de-novo").addEventListener("click", () => { if (atual) jogar(atual); });
     $("#btn-pausar").addEventListener("click", () => alternarPausa());
     $("#btn-continuar").addEventListener("click", () => alternarPausa(false));
-    $("#btn-rapido").addEventListener("click", () => {
-      rapido = !rapido;
-      enviar({ type: "fastforward", value: rapido });
-      $("#btn-rapido").classList.toggle("ativo", rapido);
-      toast(rapido ? "Acelerado ⏩" : "Velocidade normal");
+    $("#btn-rapido").addEventListener("click", alternarVelocidade);
+    // Botão grande de acelerar: toque alterna 1x -> 2x -> 4x;
+    // segurar entra em turbo (4x) e soltar volta à velocidade anterior.
+    const btnAcelerar = $("#btn-acelerar");
+    let timerSegurar = null;
+    let segurandoTurbo = false;
+    let velocidadeAntesTurbo = 1;
+    btnAcelerar.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      try { btnAcelerar.setPointerCapture(e.pointerId); } catch (err) { /* toque sintético */ }
+      segurandoTurbo = false;
+      clearTimeout(timerSegurar);
+      timerSegurar = setTimeout(() => {
+        if (!rodando) return;
+        segurandoTurbo = true;
+        velocidadeAntesTurbo = velocidade;
+        if (velocidade < 4) definirVelocidade(4, false);
+        toast("Turbo 4× enquanto segurar.");
+      }, 380);
     });
+    const soltarAcelerar = (e) => {
+      e.preventDefault();
+      clearTimeout(timerSegurar);
+      if (segurandoTurbo) {
+        segurandoTurbo = false;
+        definirVelocidade(velocidadeAntesTurbo, false);
+      } else if (e.type === "pointerup") {
+        alternarVelocidade();
+      }
+    };
+    btnAcelerar.addEventListener("pointerup", soltarAcelerar);
+    btnAcelerar.addEventListener("pointercancel", soltarAcelerar);
+    btnAcelerar.addEventListener("contextmenu", (e) => e.preventDefault());
     $("#btn-capa").addEventListener("click", async () => {
       if (!atual || !rodando) { toast("Espere o jogo começar.", true); return; }
       try {
         const thumb = await capturarTela();
-        if (thumb) { atual.cover = thumb; capaCapturada = true; await DB.putGame(atual); toast("Capa do jogo atualizada 🖼"); }
+        if (thumb) { atual.cover = thumb; capaCapturada = true; await DB.putGame(atual); toast("Capa do jogo atualizada."); }
       } catch (err) { toast("Não consegui capturar a tela: " + err.message, true); }
     });
     const alternarFullscreen = async () => {
@@ -750,7 +856,7 @@
         a.download = atual.name.replace(/[^\wÀ-ÿ -]/g, "") + ".srm";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        toast("Save exportado ⬇");
+        toast("Save exportado.");
       } catch (err) { toast("Erro ao exportar: " + err.message, true); }
     });
     $("#btn-importar-save").addEventListener("click", () => $("#arquivo-save").click());
@@ -762,9 +868,22 @@
       try {
         const buffer = await arquivo.arrayBuffer();
         await pedir({ type: "loadSave", data: buffer }, 10000);
-        toast("Save importado ⬆ Jogo reiniciado.");
+        toast("Save importado. Jogo reiniciado.");
         fecharModais();
       } catch (err) { toast("Erro ao importar save: " + err.message, true); }
+    });
+
+    // Modal de aparência (temas)
+    $("#btn-aparencia").addEventListener("click", () => {
+      renderizarTemas();
+      $("#modal-aparencia").hidden = false;
+    });
+    $("#grade-temas").addEventListener("click", (e) => {
+      const cartao = e.target.closest("[data-tema]");
+      if (!cartao) return;
+      aplicarTema(cartao.dataset.tema);
+      const t = TEMAS.find((x) => x.id === tema);
+      toast("Tema aplicado: " + (t ? t.nome : tema) + ".");
     });
 
     // Modal de controles
@@ -795,10 +914,17 @@
   (async function iniciar() {
     ligarEventos();
     try {
+      const temaSalvo = localStorage.getItem("gba-tema");
+      if (temaSalvo) aplicarTema(temaSalvo, false);
+    } catch (e) { /* padrão roxo */ }
+    renderizarTemas();
+    try {
       const salvas = await DB.getMeta("teclas", null);
       if (salvas) teclas = Object.assign({}, TECLAS_PADRAO, salvas);
       volume = await DB.getMeta("volume", 0.8);
       filtroGrafico = await DB.getMeta("filtro", "pixel");
+      const temaDB = await DB.getMeta("tema", null);
+      if (temaDB && temaDB !== tema) aplicarTema(temaDB, false);
     } catch (e) { /* padrões */ }
     $("#volume").value = Math.round(volume * 100);
     aplicarFiltro();
