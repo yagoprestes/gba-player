@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{var t=localStorage.getItem("gba-tema");if(t)document.documentElement.dataset.tema=t;}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -159,24 +159,24 @@
       <div class="deck-logo" aria-hidden="true"><span data-icone="play"></span></div>
     </div>
   </div>
-</section>
-
-<!-- ================= MODAL: SAVES ================= -->
-<div id="modal-saves" class="modal" hidden>
-  <div class="modal-caixa">
-    <div class="modal-topo">
-      <h2>Saves</h2>
-      <button class="modal-fechar" data-fechar type="button" aria-label="Fechar"><span data-icone="fechar"></span></button>
-    </div>
-    <p class="modal-dica">Save state guarda o momento exato. O save normal do jogo é gravado sozinho a cada 30 segundos.</p>
-    <div id="lista-slots"></div>
-    <div class="modal-acoes">
-      <button id="btn-exportar-save" class="btn btn-fantasma" type="button"><span data-icone="baixar"></span>Exportar save (.srm)</button>
-      <button id="btn-importar-save" class="btn btn-fantasma" type="button"><span data-icone="enviar"></span>Importar save (.srm)</button>
-      <button id="btn-reiniciar" class="btn btn-fantasma" type="button"><span data-icone="reiniciar"></span>Reiniciar jogo</button>
+  <!-- Modal de saves dentro da tela do jogo: assim ele também aparece
+       em tela cheia (o elemento em fullscreen é o #jogando inteiro). -->
+  <div id="modal-saves" class="modal" hidden>
+    <div class="modal-caixa">
+      <div class="modal-topo">
+        <h2>Saves</h2>
+        <button class="modal-fechar" data-fechar type="button" aria-label="Fechar"><span data-icone="fechar"></span></button>
+      </div>
+      <p class="modal-dica">Save state guarda o momento exato. O save normal do jogo é gravado sozinho a cada 30 segundos.</p>
+      <div id="lista-slots"></div>
+      <div class="modal-acoes">
+        <button id="btn-exportar-save" class="btn btn-fantasma" type="button"><span data-icone="baixar"></span>Exportar save (.srm)</button>
+        <button id="btn-importar-save" class="btn btn-fantasma" type="button"><span data-icone="enviar"></span>Importar save (.srm)</button>
+        <button id="btn-reiniciar" class="btn btn-fantasma" type="button"><span data-icone="reiniciar"></span>Reiniciar jogo</button>
+      </div>
     </div>
   </div>
-</div>
+</section>
 
 <!-- ================= MODAL: CONTROLES ================= -->
 <div id="modal-controles" class="modal" hidden>
@@ -210,8 +210,8 @@
 <input id="arquivo-save" type="file" accept=".srm,.sav" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="icons.js?v=7"></script>
-<script src="db.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="icons.js?v=8"></script>
+<script src="db.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
