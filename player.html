@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GBA PLAYER — jogo</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  #game { width: 100%; height: 100%; }
+  /* A interface é nossa (página pai): escondemos menu e gamepad virtual do EmulatorJS. */
+  .ejs_menu_bar, .ejs_virtualGamepad_parent, .ejs_virtualGamepad_open,
+  .ejs_settings_parent, .ejs_cheat_parent, .ejs_context_menu { display: none !important; }
+  .ejs_canvas { image-rendering: pixelated; }
+  #erro {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    color: #e9e4ff; background: #12082b; font-family: system-ui, sans-serif;
+    text-align: center; padding: 24px; box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="erro"></div>
+<script src="db.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

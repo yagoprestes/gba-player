@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GBA PLAYER — sua biblioteca de Game Boy Advance</title>
+<meta name="description" content="Emulador de Game Boy Advance no navegador. Importe seus próprios jogos .gba, jogue no PC ou celular, com saves e controles configuráveis.">
+<meta name="theme-color" content="#160a33">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= BIBLIOTECA ================= -->
+<main id="biblioteca">
+  <header class="topo">
+    <div class="marca">
+      <div class="marca-icone" aria-hidden="true">▶</div>
+      <div>
+        <h1>GBA <span>PLAYER</span></h1>
+        <p>Sua biblioteca de Game Boy Advance no navegador</p>
+      </div>
+    </div>
+    <div class="topo-acoes">
+      <button id="btn-controles" class="btn btn-fantasma" type="button">⌨ Controles</button>
+      <button id="btn-adicionar" class="btn btn-primario" type="button">＋ Adicionar jogo</button>
+    </div>
+  </header>
+
+  <section class="barra">
+    <label class="busca">
+      <span aria-hidden="true">🔎</span>
+      <input id="busca" type="search" placeholder="Pesquisar na biblioteca…" autocomplete="off">
+    </label>
+    <div class="chips" role="tablist" aria-label="Filtrar jogos">
+      <button class="chip ativo" data-filtro="todos" type="button">Todos</button>
+      <button class="chip" data-filtro="recentes" type="button">Recentes</button>
+      <button class="chip" data-filtro="favoritos" type="button">★ Favoritos</button>
+    </div>
+    <label class="ordenar">
+      Ordenar
+      <select id="ordenar">
+        <option value="recente">Último acesso</option>
+        <option value="nome">Nome</option>
+        <option value="tempo">Tempo de jogo</option>
+      </select>
+    </label>
+  </section>
+
+  <section id="secao-recentes" class="secao" hidden>
+    <h2>Continuar jogando</h2>
+    <div id="grade-recentes" class="grade grade-recentes"></div>
+  </section>
+
+  <section class="secao">
+    <h2 id="titulo-grade">Biblioteca</h2>
+    <div id="grade" class="grade"></div>
+    <div id="vazio" class="vazio" hidden>
+      <div class="vazio-arte" aria-hidden="true">
+        <div class="cartucho"><span>GBA</span></div>
+      </div>
+      <h3>Nenhum jogo aqui ainda</h3>
+      <p>Toque em <strong>Adicionar jogo</strong> e escolha um arquivo <strong>.gba</strong> do seu aparelho.
+      Os jogos ficam guardados só neste navegador — nada é enviado para a internet.</p>
+      <button id="btn-adicionar-vazio" class="btn btn-primario" type="button">＋ Adicionar meu primeiro jogo</button>
+    </div>
+    <p id="sem-resultado" class="sem-resultado" hidden>Nenhum jogo encontrado para essa busca.</p>
+  </section>
+
+  <footer class="rodape">
+    <p>GBA PLAYER roda seus próprios arquivos .gba com o núcleo <strong>mGBA</strong> (via EmulatorJS).
+    Nenhum jogo vem incluído: importe apenas arquivos que você tem direito de jogar.</p>
+  </footer>
+</main>
+
+<!-- ================= TELA DO JOGO ================= -->
+<section id="jogando" hidden>
+  <div class="jogo-topo">
+    <button id="btn-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Biblioteca</button>
+    <div id="jogo-nome" class="jogo-nome"></div>
+    <div class="jogo-ferramentas">
+      <button id="btn-pausar" class="ferramenta" type="button" title="Pausar / continuar">⏸</button>
+      <button id="btn-menu" class="ferramenta" type="button" title="Menu de saves">💾</button>
+      <button id="btn-rapido" class="ferramenta" type="button" title="Acelerar (fast-forward)">⏩</button>
+      <button id="btn-capa" class="ferramenta" type="button" title="Usar a tela atual como capa">🖼</button>
+      <button id="btn-tela-cheia" class="ferramenta" type="button" title="Tela cheia">⛶</button>
+    </div>
+  </div>
+
+  <div id="palco">
+    <div id="moldura">
+      <iframe id="tela" title="Tela do jogo" allow="autoplay; gamepad; fullscreen"></iframe>
+      <div id="filtro-scanlines" aria-hidden="true"></div>
+      <div id="carregando">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Carregando o jogo…</p>
+        <small>Na primeira vez, o núcleo do emulador é baixado (alguns MB).</small>
+      </div>
+      <div id="pausado" hidden>
+        <p>⏸ Pausado</p>
+        <button id="btn-continuar" class="btn btn-primario" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="jogo-opcoes">
+    <label>🔊 <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume"></label>
+    <label>Filtro
+      <select id="filtro">
+        <option value="pixel">Pixel nítido</option>
+        <option value="suave">Suave</option>
+        <option value="scanlines">Scanlines</option>
+        <option value="crt">CRT</option>
+      </select>
+    </label>
+    <span id="status-controle" class="status-controle">Teclado: setas + Z/X</span>
+  </div>
+
+  <!-- Controles virtuais no estilo da referência: deck roxo, D-pad e A/B brancos -->
+  <div id="deck" aria-label="Controles virtuais">
+    <button class="ombro ombro-l" data-btn="l" type="button">L</button>
+    <div class="deck-marca">GBA PLAYER</div>
+    <button class="ombro ombro-r" data-btn="r" type="button">R</button>
+
+    <div id="dpad" aria-label="Direcional">
+      <button class="dpad-btn dpad-cima" data-btn="up" type="button" aria-label="Cima">▲</button>
+      <button class="dpad-btn dpad-esquerda" data-btn="left" type="button" aria-label="Esquerda">◀</button>
+      <div class="dpad-centro" aria-hidden="true"></div>
+      <button class="dpad-btn dpad-direita" data-btn="right" type="button" aria-label="Direita">▶</button>
+      <button class="dpad-btn dpad-baixo" data-btn="down" type="button" aria-label="Baixo">▼</button>
+    </div>
+
+    <div class="ab">
+      <button class="btn-ab btn-b" data-btn="b" type="button" aria-label="Botão B">B</button>
+      <button class="btn-ab btn-a" data-btn="a" type="button" aria-label="Botão A">A</button>
+    </div>
+
+    <div class="deck-rodape">
+      <button id="btn-menu-deck" class="deck-menu" type="button" aria-label="Menu de saves"><span class="led"></span>MENU</button>
+      <div class="select-start">
+        <label><button class="btn-mini" data-btn="select" type="button" aria-label="Select"></button>SELECT</label>
+        <label><button class="btn-mini" data-btn="start" type="button" aria-label="Start"></button>START</label>
+      </div>
+      <div class="deck-logo" aria-hidden="true">▶</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODAL: SAVES ================= -->
+<div id="modal-saves" class="modal" hidden>
+  <div class="modal-caixa">
+    <div class="modal-topo">
+      <h2>Saves</h2>
+      <button class="modal-fechar" data-fechar type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p class="modal-dica">Save state guarda o momento exato. O save normal do jogo é gravado sozinho a cada 30 segundos.</p>
+    <div id="lista-slots"></div>
+    <div class="modal-acoes">
+      <button id="btn-exportar-save" class="btn btn-fantasma" type="button">⬇ Exportar save do jogo (.srm)</button>
+      <button id="btn-importar-save" class="btn btn-fantasma" type="button">⬆ Importar save (.srm)</button>
+      <button id="btn-reiniciar" class="btn btn-fantasma" type="button">↻ Reiniciar jogo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: CONTROLES ================= -->
+<div id="modal-controles" class="modal" hidden>
+  <div class="modal-caixa">
+    <div class="modal-topo">
+      <h2>Controles</h2>
+      <button class="modal-fechar" data-fechar type="button" aria-label="Fechar">✕</button>
+    </div>
+    <p class="modal-dica">Clique numa tecla e aperte a nova. Controle USB/Bluetooth funciona no padrão (A/B, L/R, Start/Select e direcional).</p>
+    <div id="lista-teclas"></div>
+    <div class="modal-acoes">
+      <button id="btn-teclas-padrao" class="btn btn-fantasma" type="button">Voltar ao padrão</button>
+    </div>
+  </div>
+</div>
+
+<input id="arquivo-rom" type="file" accept=".gba" multiple hidden>
+<input id="arquivo-capa" type="file" accept="image/*" hidden>
+<input id="arquivo-save" type="file" accept=".srm,.sav" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
