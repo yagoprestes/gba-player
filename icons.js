@@ -1,4 +1,4 @@
-// GBA PLAYER — ícones desenhados em SVG (sem emoji na interface)
+// 8BitZone — ícones desenhados em SVG (sem emoji na interface)
 // Traço consistente (24x24, currentColor). Uso:
 //   HTML: <span data-icone="play"></span>  (substituído ao carregar)
 //   JS:   icone("play") -> string do <svg>
