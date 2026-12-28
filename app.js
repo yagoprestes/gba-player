@@ -275,7 +275,7 @@
     document.body.classList.add("jogando");
     aplicarFiltro();
     $("#volume").value = Math.round(volume * 100);
-    $("#tela").src = "player.html?v=3&id=" + encodeURIComponent(jogo.id);
+    $("#tela").src = "player.html?v=4&id=" + encodeURIComponent(jogo.id);
     // Watchdog: se nada acontecer, erro visível com tentar de novo (sem tela branca muda).
     clearTimeout(timerWatchdog);
     timerWatchdog = setTimeout(() => {
@@ -680,10 +680,31 @@
         if (thumb) { atual.cover = thumb; capaCapturada = true; await DB.putGame(atual); toast("Capa do jogo atualizada 🖼"); }
       } catch (err) { toast("Não consegui capturar a tela: " + err.message, true); }
     });
-    $("#btn-tela-cheia").addEventListener("click", () => {
+    const alternarFullscreen = async () => {
       const moldura = $("#moldura");
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else if (moldura.requestFullscreen) moldura.requestFullscreen().catch(() => toast("Tela cheia não disponível aqui.", true));
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        } else if (moldura.requestFullscreen) {
+          await moldura.requestFullscreen();
+          // Android: deita a tela para o jogo 3:2 aproveitar o máximo.
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock("landscape").catch(() => {});
+          }
+        } else {
+          toast("Tela cheia não disponível aqui.", true);
+        }
+      } catch (e) {
+        toast("Tela cheia não disponível aqui.", true);
+      }
+    };
+    $("#btn-tela-cheia").addEventListener("click", alternarFullscreen);
+    $("#btn-sair-fullscreen").addEventListener("click", alternarFullscreen);
+    document.addEventListener("fullscreenchange", () => {
+      // Avisa o núcleo para recalcular o tamanho do canvas.
+      setTimeout(() => enviar({ type: "resize" }), 60);
+      setTimeout(() => enviar({ type: "resize" }), 350);
     });
     $("#volume").addEventListener("input", (e) => {
       volume = Number(e.target.value) / 100;

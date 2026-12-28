@@ -182,6 +182,10 @@
           resumeAudio();
           if (g) g.simulateInput(0, msg.id, msg.value);
           break;
+        case "resize":
+          if (e && e.handleResize) e.handleResize();
+          window.dispatchEvent(new Event("resize"));
+          break;
         case "pause": if (e) e.pause(); break;
         case "resume": resumeAudio(); if (e) e.play(); break;
         case "volume": if (e) e.setVolume(msg.value); break;
